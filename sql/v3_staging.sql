@@ -1,11 +1,11 @@
 -- Readings outside every installation period (settings section: "about 5 million valid METOS readings").
--- This needs the extract as loaded into v3 (devices matched to installations, readings per metric), so it runs on the
--- v3 staging database, not on the restored v2 tables. It is the query of etl/report/040_telemetry.sql (acree-system),
--- which reported 5,153,631 METOS readings for the load of 2026-11-06 (report staging-telemetry-20261106T232009Z.txt).
--- Staging has been kept in step with v2 since then (D55), so the readings are limited to those before the extract
+-- This needs the extract as loaded into the next version (devices matched to installations, readings per metric), so it
+-- runs on the next version's staging database, not on the restored production tables. It is the query of the next
+-- version's load report (not public), which reported 5,153,631 METOS readings for the load of 2026-11-06 (report staging-telemetry-20261106T232009Z.txt).
+-- Staging has been kept in step with the production system since then, so the readings are limited to those before the extract
 -- time; installation periods may have changed since, so a rerun can differ slightly from the recorded value.
 --
---   psql "$DATABASE_URL" -f sql/v3_staging.sql        # DATABASE_URL: the v3 staging database
+--   psql "$DATABASE_URL" -f sql/v3_staging.sql        # DATABASE_URL: the next version's staging database
 --
 -- A reading counts when its device has at least one installation, quality is 0 (valid), and no installation of the
 -- device covers its hour.

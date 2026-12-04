@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Restores the tables of the ACREE v2 production extract that the count queries need into a throwaway MariaDB
+# Restores the tables of the ACREE production extract that the count queries need into a throwaway MariaDB
 # container, so every count in sql/ runs on exactly the data that was extracted (Nov 6-10, 2026).
 #
 #   EXTRACT_DIR=/path/to/extract sudo -E ./load_extract.sh   # start the container and load (about 1 minute)
@@ -7,8 +7,8 @@
 #   docker rm -f acree-extract-counts # remove it when done
 #
 # EXTRACT_DIR (required): the folder with the extract's TSV files (production data: never put it in a repository).
-# Format: `mariadb -B -N` output with NULL written as \N (etl/extract.sh), which LOAD DATA reads as is.
-# Column lists: etl/manifest.sh of the acree-system repo.
+# Format: `mariadb -B -N` output with NULL written as \N, which LOAD DATA reads as is.
+# Column lists: from the extract scripts of the next version (not public).
 set -euo pipefail
 cd "$(dirname "$0")"
 EXTRACT_DIR="${EXTRACT_DIR:?set EXTRACT_DIR to the folder with the extract TSV files}"
@@ -21,7 +21,7 @@ for _ in $(seq 60); do docker exec "$NAME" mariadb -uroot -p"$(cat .dbpw)" -e 'S
 db() { docker exec -i "$NAME" mariadb -uroot -p"$(cat .dbpw)" --local-infile=1 "$@"; }
 db < extract_schema.sql
 
-# table -> extracted columns (from etl/manifest.sh)
+# table -> extracted columns (from the extract scripts)
 declare -A COLS=(
   [DB1.AWDN_STATIONS]="id,STATION_ID,LATITUDE,LONGITUDE,IS_ACTIVE"
   [DB1.KZ_NODE_DATA]="id,DATESTAMP,timestamp,deviceID,actuatorState,actuatorFaultCode,battPercent,chargingStatusMain,RPM,temperature,RSSI,SNR,latitude,longitude,pctOpen,pctTarget,totalZones,cfg,fullData"

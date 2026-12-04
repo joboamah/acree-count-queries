@@ -15,7 +15,7 @@ SELECT 'T7.2 farms' AS item, COUNT(*) AS n FROM DB2.Farms
 UNION ALL
 SELECT 'T7.3 fields', COUNT(*) FROM DB2.FarmFields;
 
--- T7.4 User-farm memberships: links between a user record and a farm, from three sources, as v3 merged them:
+-- T7.4 User-farm memberships: links between a user record and a farm, from three sources, as the next version merged them:
 --   assigned users (userFarm), farm owners (Farms.farmerId) and affiliates (Users.affiliatedTo = a farm id).
 USE DB2;
 DROP TEMPORARY TABLE IF EXISTS m;
@@ -34,7 +34,7 @@ SELECT 'T7.4 user-farm memberships' AS item,
   FROM m JOIN DB2.Users u ON u.id = m.user_id;
 
 -- T7.5 Devices: sensor units, cameras and stations in the installation records, identified by sensor type and
--- device code (MariaDB comparison: case-insensitive, trailing spaces ignored, as the v2 database itself compares).
+-- device code (MariaDB comparison: case-insensitive, trailing spaces ignored, as the production database itself compares).
 SELECT 'T7.5 devices' AS item,
        COUNT(DISTINCT sensorTypeCode, deviceCode) AS by_type_and_code,
        COUNT(DISTINCT deviceCode) AS by_code_only

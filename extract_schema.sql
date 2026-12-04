@@ -1,5 +1,5 @@
--- Structure only (no data) of the v2 (MariaDB 10.6) tables the count queries need. The password and device-secret
--- columns are left out: the extract never contained them and no query uses them.
+-- Structure only (no data) of the tables the count queries need; columns that no query uses are left out.
+-- (Production system, MariaDB 10.6.)
 CREATE DATABASE IF NOT EXISTS DB1; CREATE DATABASE IF NOT EXISTS DB2;
 USE DB1;
 /*M!999999\- enable the sandbox mode */ 

@@ -2,3 +2,5 @@
 *.tsv
 *.dump
 results/
+.DS_Store
+endpoints.local

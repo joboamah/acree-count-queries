@@ -39,8 +39,8 @@ SELECT 'S4 GPS tracker on several fields' AS item, deviceCode, COUNT(DISTINCT fi
  GROUP BY deviceCode HAVING COUNT(DISTINCT fieldId) > 1;
 
 -- S5 Variable-rate irrigation: zones, and the fields that have them (field configurations)
---     "7 VRI field configs" in the migration log = fields with VRI enabled (FarmFields.hasKZValve = 1), which is what
---     v3 loads into vri.field_config; the zones themselves are on 5 of those fields.
+--     The 7 field configurations are the fields with VRI enabled (FarmFields.hasKZValve = 1), which is what the next
+--     version loads as field configurations; the zones themselves are on 5 of those fields.
 SELECT 'S5 VRI zones' AS item, COUNT(*) AS zones, COUNT(DISTINCT fieldId) AS fields_with_zones FROM KZMapBoundaries;
 SELECT 'S5 VRI-enabled fields (field configurations)' AS item, COUNT(*) AS fields,
        SUM(NULLIF(TRIM(KZGatewayId), '') IS NOT NULL OR NULLIF(TRIM(fieldKZNodeIDs), '') IS NOT NULL) AS with_gateway_or_nodes
@@ -77,5 +77,5 @@ SELECT 'S9 Cercospora (CLS) alert sign-ups' AS item, COUNT(*) AS total, SUM(IS_A
 SELECT 'S9 irrigation alert sign-ups' AS item, COUNT(*) AS total, SUM(isActive = 1) AS active,
        MAX(lastSent) AS last_sent FROM DB2.irrigationSchedulingNotification;
 
--- S10 Readings outside every installation period (about 5 million valid METOS readings): computed on the v3
---     load of the extract, see v3_staging.sql.
+-- S10 Readings outside every installation period (about 5 million valid METOS readings): computed on the next
+--     version's load of the extract, see v3_staging.sql.
