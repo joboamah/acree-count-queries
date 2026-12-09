@@ -3,7 +3,7 @@
 # container, so every count in sql/ runs on exactly the data that was extracted (Nov 6-10, 2026).
 #
 #   EXTRACT_DIR=/path/to/extract sudo -E ./load_extract.sh   # start the container and load (about 1 minute)
-#   ./query.sh sql/table7.sql         # run a query file against it
+#   ./query.sh sql/table4.sql         # run a query file against it
 #   docker rm -f acree-extract-counts # remove it when done
 #
 # EXTRACT_DIR (required): the folder with the extract's TSV files (production data: never put it in a repository).

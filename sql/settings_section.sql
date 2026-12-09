@@ -1,39 +1,37 @@
 -- Section "settings stored as data" (G2): counts and dated examples.
 -- Run against the restored extract: ./query.sh sql/settings_section.sql
--- installDate / removalDate are epoch milliseconds (UTC); a missing removal date means still installed.
+-- installDate / removalDate are epoch milliseconds (UTC). removalDate is never empty (the application requires one;
+-- none of the 546 records is empty or zero). An installation period includes both ends: installDate <= t <= removalDate,
+-- so an observation made exactly at the installation or the removal time belongs to the field.
 USE DB2;
+SET time_zone = '+00:00';
 
--- S1 Installation records, devices, distinct records, and further installations of devices already registered.
---     distinct records = records minus exact duplicates (see T7.6); further installations = distinct records - devices.
+-- S1 Installation records and distinct records (records minus exact duplicates: every column equal except the id).
 SELECT 'S1 installations' AS item,
        COUNT(*) AS records,
        COUNT(*) - (SELECT COALESCE(SUM(n - 1), 0) FROM (
           SELECT COUNT(*) n FROM FieldSensor
            GROUP BY fieldId, sensorTypeCode, deviceCode, title, lat, lng, removalDate, installDate, numberOfSensors,
                     legends, striplines, avgNumOfSensors, isChart, extras, avgParams, availableWaterInputs, timezone,
-                    createdAt, sensorConfig HAVING COUNT(*) > 1) d) AS distinct_records,
-       COUNT(DISTINCT sensorTypeCode, deviceCode) AS devices
+                    createdAt, sensorConfig HAVING COUNT(*) > 1) d) AS distinct_records
   FROM FieldSensor;
--- further installations = distinct_records - devices
-
--- S2 Active installations at the extract time and on July 7, 2026: see T7.7 in table7.sql.
 
 -- S3 Records that overlap in time with a record of the same device (sensor type + device code) for another field.
---     Period of a record: [installDate, removalDate), open-ended without a removal date.
+--     Period of a record: from installDate to removalDate, both included.
 SELECT 'S3 records overlapping another field' AS item, COUNT(DISTINCT a.id) AS records,
        COUNT(DISTINCT a.sensorTypeCode, a.deviceCode) AS devices
   FROM FieldSensor a
   JOIN FieldSensor b ON b.sensorTypeCode = a.sensorTypeCode AND b.deviceCode = a.deviceCode
                     AND b.fieldId <> a.fieldId AND b.id <> a.id
- WHERE a.installDate < COALESCE(b.removalDate, 32503680000000)
-   AND b.installDate < COALESCE(a.removalDate, 32503680000000);
+ WHERE a.installDate <= b.removalDate
+   AND b.installDate <= a.removalDate;
 
 -- S4 Pivot GPS trackers (sensorTypeCode 6) linked to more than one field, with their period.
 --     The one linked from 2019 to 2025 is oyster_tracker_1: four records, on fields 57, 10, 11 and 58, all
 --     2019-04-11 to 2025-05-18 (so the same tracker for four fields at once).
 SELECT 'S4 GPS tracker on several fields' AS item, deviceCode, COUNT(DISTINCT fieldId) AS fields, COUNT(*) AS records,
        FROM_UNIXTIME(MIN(installDate) / 1000, '%Y-%m-%d') AS first_install,
-       FROM_UNIXTIME(MAX(COALESCE(removalDate, installDate)) / 1000, '%Y-%m-%d') AS last_removal
+       FROM_UNIXTIME(MAX(removalDate) / 1000, '%Y-%m-%d') AS last_removal
   FROM FieldSensor
  WHERE sensorTypeCode = 6
  GROUP BY deviceCode HAVING COUNT(DISTINCT fieldId) > 1;
@@ -79,3 +77,16 @@ SELECT 'S9 irrigation alert sign-ups' AS item, COUNT(*) AS total, SUM(isActive =
 
 -- S10 Readings outside every installation period (about 5 million valid METOS readings): computed on the next
 --     version's load of the extract, see v3_staging.sql.
+
+-- S11 Installation records, fields with an installation, and the first installation year (Section 7.3).
+--     Records created before the extract time (createdAt is set by the database; none is empty in the extract).
+--     Years are split in UTC (SET time_zone above).
+SELECT COUNT(*) AS installation_records, COUNT(DISTINCT fieldId) AS fields_with_an_installation,
+       MIN(YEAR(FROM_UNIXTIME(installDate/1000))) AS first_year
+  FROM DB2.FieldSensor WHERE createdAt IS NULL OR createdAt < '2026-11-07';
+
+-- S12 Installations and fields by installation year (Sections 7.3 and 7.4)
+SELECT YEAR(FROM_UNIXTIME(installDate/1000)) AS yr, COUNT(*) AS installations,
+       COUNT(DISTINCT fieldId) AS fields
+  FROM DB2.FieldSensor WHERE createdAt IS NULL OR createdAt < '2026-11-07'
+ GROUP BY yr ORDER BY yr;

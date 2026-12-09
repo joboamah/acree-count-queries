@@ -17,20 +17,20 @@ section() { printf '\n== %s\n' "$1"; }
 
 core() {
   : "${EXTRACT_DIR:?set EXTRACT_DIR to the folder with the extract TSV files}"
-  section "T7.8 Tables in the telemetry database (DB1), and in DB2 (live MariaDB, $(date -u +%F))"
+  section "T4.6 Tables in the telemetry database (DB1), and in DB2 (live MariaDB, $(date -u +%F))"
   mysql -N -e "SELECT table_schema, COUNT(*) FROM information_schema.TABLES
                WHERE table_schema IN ('DB1','DB2') AND table_type = 'BASE TABLE' GROUP BY table_schema"
 
-  section "T7.9 Rows in the telemetry tables as extracted on 2026-11-06 (23 tables of raw readings)"
+  section "T4.7 Rows in the telemetry tables as extracted on 2026-11-06 (23 tables of raw readings)"
   # The extract script logged the row count of every extracted table; this is that log, not a new count.
   grep -E '^\s+DB1\.' "$EXTRACT_DIR/telemetry-run.log" | awk '{print "  " $1, $(NF-1)} {s += $(NF-1)} END {print "  total", s, "rows in", NR, "tables"}'
   echo "  (extract log written $(stat -c %y "$EXTRACT_DIR/telemetry-run.log" | cut -c1-16) UTC)"
 
-  section "T7.10 Database size: data + indexes (live MariaDB, measured $(date -u '+%F %H:%M') UTC, not at the extract)"
+  section "T4.8 Database size: data + indexes (live MariaDB, measured $(date -u '+%F %H:%M') UTC, not at the extract)"
   mysql -N -e "SELECT table_schema, ROUND(SUM(data_length + index_length) / 1e9, 2) AS GB
                FROM information_schema.TABLES WHERE table_schema IN ('DB1','DB2') GROUP BY table_schema"
 
-  section "T7.11 Stored files: upload-folder inventory of 2026-11-10 (DB2.MediaFiles in the extract)"
+  section "T4.9 Stored files: upload-folder inventory of 2026-11-10 (DB2.MediaFiles in the extract)"
   # columns: folder, file name, path, size in bytes, sha256, media type, modified (epoch)
   awk -F'\t' '{n++; b += $4; t[$6]++; f[$1]++} END {
       printf "  %d files, %.2f GB\n", n, b / 1e9
