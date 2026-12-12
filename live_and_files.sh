@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Counts that do not come from the restored extract tables: number of DB1 tables, telemetry rows as extracted,
-# database size, stored files, the alert jobs' schedule, and request counts from the web server's access log.
-# Read-only: it only reads MariaDB metadata, the extract folder, the crontab and the logs. Run it on the server that
+# database size, stored files, and request counts from the web server's access log.
+# Read-only: it only reads MariaDB metadata, the extract folder and the logs. Run it on the server that
 # hosts the production database, as a user that can read them. The `mysql` client must reach that MariaDB (its own
 # configuration, e.g. ~/.my.cnf).
 #
@@ -37,14 +37,11 @@ core() {
       for (k in t) printf "  type %-26s %d\n", k, t[k]
       for (k in f) printf "  folder %-24s %d\n", k, f[k] }' "$EXTRACT_DIR/DB2.MediaFiles.tsv"
 
-  section "S9 Alert jobs in root's crontab (Cercospora: cls-alert.py; irrigation: schedule_alerts.py)"
-  # A line starting with # is commented out (not scheduled); no line at all means the job was never scheduled.
-  crontab -l 2>/dev/null | grep -nE 'cls-alert|cls_alert|schedule_alerts' || echo "  no line for either job"
 }
 
 # Request counts from the access log (nginx combined format) for an inclusive date range (UTC). The server keeps 14
-# days of logs, so the ranges used in the paper (Nov 3-11 and Oct 29 - Nov 12, 2026) can no longer be recounted;
-# their recorded results are in README.md.
+# days of logs, so the range used in the paper (November 3-11, 2026) can no longer be recounted; its recorded
+# result is in README.md.
 logs() {
   local from="${1:?from YYYY-MM-DD}" to="${2:?to YYYY-MM-DD}"
   : "${ACCESS_LOGS:?set ACCESS_LOGS to the web server access log files (a glob)}"
