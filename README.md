@@ -4,11 +4,11 @@
 > part of this repository; the scripts read it from `EXTRACT_DIR`.
 
 Queries for the numbers in Table 4 (inventory of the production database) and for the counts in Sections 6.1.2,
-6.3, 7.3 and 7.4 of the paper. The tables identify the source of each reported result.
+7.3 and 7.4 of the paper. The tables identify the source of each reported result.
 
 The three revised SQL files were tested on synthetic data using MariaDB 10.6.28. The private
 November extract was unavailable for this check. The results below come from the dated records
-described here. A new run on the extract remains to be verified.
+described here.
 
 ## Sources
 
@@ -28,7 +28,7 @@ described here. A new run on the extract remains to be verified.
 | `query.sh`                 | same                                    | Runs one SQL file against the restored extract                                                                                      |
 | `sql/table4.sql`           | restored extract                        | Table 4 items T4.1–T4.5                                                                                                             |
 | `sql/settings_section.sql` | restored extract                        | Stored settings S1, S5–S9; installation records in total and by year S11–S12 (Sections 6.1.2, 7.3, 7.4)                             |
-| `sql/use_section.sql`      | restored extract                        | Use U2–U5 (Sections 6.1.2, 6.3, 7.4)                                                                                                |
+| `sql/use_section.sql`      | restored extract                        | Use U2–U5 (Sections 6.1.2, 7.4; U2 is not reported in the paper)                                                                    |
 | `live_and_files.sh`        | the production system's server          | Number of tables, telemetry rows as extracted, database size, stored files, and request counts from the access log for a date range |
 
 Use Bash 4 or later and Docker. The loader replaces the disposable container named
@@ -93,12 +93,12 @@ User roles are F (farmer), P (research team), A (administrator) and G (guest).
 | Valve node with four zones from 2026-06-17 reported targets of 100, 80 and 60 %                                                                                                        | node 30: 100 % from 2026-06-17 23:15, 80 % from 06-19 04:46, 60 % from 06-19 09:08 (UTC)   | S8    |
 | 97 subscriptions to the Cercospora text alert on record in November 2026 (Section 6.1.2)                                                                                               | 97 (all active)                                                                            | S9    |
 
-## Use (Sections 6.1.2, 6.3 and 7.4) — results
+## Use (Sections 6.1.2 and 7.4) — results
 
 | Statement in the revised paper                                                                                                                                       | Result                                                                                                                                                             | Source                                                                                  |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
 | November 3–11, 2026: production devices and vendor services sent 127,220 uploads                                                                                     | 127,220, recorded in the audit record (not public), 2026-11-11 entry                                                                                               | access log, `live_and_files.sh logs` (the November 3–11 log is no longer on the server) |
-| Language-model interpretation: 127 uses, November 8, 2024 to May 31, 2026                                                                                            | 127 uses, 2024-11-08 to 2026-05-31                                                                                                                                 | U2                                                                                      |
+| Not reported in the paper (language-model interpretation: uses stored, November 8, 2024 to May 31, 2026)                                                             | 127 uses, 2024-11-08 to 2026-05-31                                                                                                                                 | U2                                                                                      |
 | The Cercospora index was computed for the 2020–2024 seasons; the only later values are daily zeros stored for one device in 2025 (Section 6.1.2)                     | last season with values: 2024 (11,017 daily rows, 68 devices). 2025 has 364 rows for one device, all zero                                                          | U3                                                                                      |
 | 268 user records                                                                                                                                                     | 268                                                                                                                                                                | T4.1                                                                                    |
 | Farmer accounts with at least one logged action, by year: 2021: 7, 2022: 18, 2023: 12, 2024: 7, 2025: 56, 2026: 106 (actions before November 7, 2026, Mountain time) | same                                                                                                                                                               | U5                                                                                      |

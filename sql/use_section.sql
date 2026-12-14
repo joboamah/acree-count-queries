@@ -1,4 +1,4 @@
--- Counts on use (Sections 6.1.2, 6.3 and 7.4 of the paper) that come from the database.
+-- Counts on use (Sections 6.1.2 and 7.4 of the paper) that come from the database.
 -- Run against the restored extract: ./query.sh sql/use_section.sql
 -- The request count from the web server's access log (uploads, November 3-11, 2026) is in live_and_files.sh; that
 -- log is kept 14 days and no longer exists, so its recorded result is in README.md.
@@ -7,7 +7,7 @@ SET time_zone = '+00:00';
 
 -- U1 User records: see T4.1 in table4.sql (268).
 
--- U2 Language-model interpretation (AI insights): first use, last use and number of uses stored (Section 6.3)
+-- U2 Language-model interpretation (AI insights): first use, last use and number of uses stored (not reported in the paper)
 SELECT 'U2 AI insights' AS item, COUNT(*) AS uses, FROM_UNIXTIME(MIN(datestamp)) AS first_use,
        FROM_UNIXTIME(MAX(datestamp)) AS last_use
   FROM DB2.AILog;
